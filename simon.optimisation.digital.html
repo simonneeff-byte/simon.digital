@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simon Optimisation — Automatisation & Chatbots pour entreprises</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07080A;--bg2:#0E1117;--bg3:#161B26;
+  --acc:#6EFFC2;--acc2:#3DDDFF;--acc3:#FFD166;
+  --txt:#F0F2F7;--txt2:#8892A4;--txt3:#4A5568;
+  --border:rgba(255,255,255,0.07);--border2:rgba(110,255,194,0.2);
+  --card:#111722;--card2:#0F1520;
+  --navy:#1B2E4B;--gold:#C9A84C;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:4px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 6%;display:flex;align-items:center;justify-content:space-between;background:rgba(7,8,10,0.85);backdrop-filter:blur(20px);border-bottom:0.5px solid var(--border)}
+.nav-logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--txt);letter-spacing:-0.5px}
+.nav-logo span{color:var(--acc)}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{font-size:13px;color:var(--txt2);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--acc)}
+.nav-cta{background:var(--acc);color:var(--bg);padding:10px 22px;border-radius:8px;font-size:13px;font-weight:500;text-decoration:none;font-family:'Syne',sans-serif;transition:opacity .2s}
+.nav-cta:hover{opacity:.85}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:100px 6% 60px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;pointer-events:none}
+.hero-glow1{position:absolute;top:-10%;left:-5%;width:50%;height:60%;background:radial-gradient(ellipse,rgba(110,255,194,0.07) 0%,transparent 70%)}
+.hero-glow2{position:absolute;bottom:-10%;right:-5%;width:40%;height:50%;background:radial-gradient(ellipse,rgba(61,221,255,0.06) 0%,transparent 70%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:60px 60px}
+.hero-content{max-width:680px;position:relative;z-index:2}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(110,255,194,0.08);border:0.5px solid var(--border2);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--acc);font-weight:500;margin-bottom:28px;letter-spacing:0.5px}
+.hero-tag::before{content:'';width:6px;height:6px;background:var(--acc);border-radius:50%;animation:pulse2 2s infinite}
+@keyframes pulse2{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(42px,6vw,76px);font-weight:800;line-height:1.0;letter-spacing:-2px;margin-bottom:24px}
+.hero h1 .line2{color:var(--acc)}
+.hero h1 .line3{color:var(--txt2);font-weight:400;font-style:italic;font-family:'DM Sans',sans-serif;font-size:clamp(28px,4vw,50px);letter-spacing:-1px}
+.hero-sub{font-size:17px;color:var(--txt2);line-height:1.7;max-width:520px;margin-bottom:40px}
+.hero-sub strong{color:var(--txt)}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn-primary{background:var(--acc);color:var(--bg);padding:14px 28px;border-radius:10px;font-size:14px;font-weight:600;font-family:'Syne',sans-serif;text-decoration:none;transition:all .2s;letter-spacing:0.3px;display:inline-block}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.btn-secondary{background:transparent;color:var(--txt);padding:14px 28px;border-radius:10px;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;text-decoration:none;border:0.5px solid var(--border);transition:all .2s;display:inline-block}
+.btn-secondary:hover{border-color:var(--acc);color:var(--acc)}
+.hero-right{position:absolute;right:6%;top:50%;transform:translateY(-50%);width:360px;display:flex;flex-direction:column;gap:12px;z-index:2}
+.stat-float{background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:14px;animation:floatIn .8s ease both}
+.stat-float:nth-child(1){animation-delay:.2s}
+.stat-float:nth-child(2){animation-delay:.4s;margin-left:24px}
+.stat-float:nth-child(3){animation-delay:.6s}
+@keyframes floatIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.sf-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sf-icon.green{background:rgba(110,255,194,0.1)}
+.sf-icon.blue{background:rgba(61,221,255,0.1)}
+.sf-icon.yellow{background:rgba(255,209,102,0.1)}
+.sf-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--txt)}
+.sf-lbl{font-size:12px;color:var(--txt2)}
+
+/* SECTIONS */
+section{padding:90px 6%}
+.section-tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--acc);margin-bottom:14px}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:16px}
+.section-sub{font-size:16px;color:var(--txt2);line-height:1.7;max-width:560px}
+
+/* PROBLÈMES */
+.problems{background:var(--bg2)}
+.problems-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:52px}
+.problem-card{background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:24px;position:relative;overflow:hidden;transition:border-color .3s}
+.problem-card:hover{border-color:rgba(255,100,100,0.3)}
+.problem-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#FF6B6B,#FF8E8E)}
+.pc-icon{font-size:28px;margin-bottom:14px}
+.pc-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:600;margin-bottom:8px;color:var(--txt)}
+.pc-text{font-size:13.5px;color:var(--txt2);line-height:1.6}
+.pc-loss{display:inline-block;margin-top:10px;font-size:12px;font-weight:600;color:#FF8E8E;background:rgba(255,110,110,0.1);padding:3px 9px;border-radius:8px}
+
+/* AVANTAGES */
+.avantages{background:var(--bg)}
+.avantages-wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin-top:52px}
+.avantages-list{display:flex;flex-direction:column;gap:20px}
+.av-item{display:flex;gap:16px;padding:20px;background:var(--card);border:0.5px solid var(--border);border-radius:14px;transition:all .3s}
+.av-item:hover{border-color:var(--border2);transform:translateX(6px)}
+.av-icon{width:46px;height:46px;border-radius:10px;background:rgba(110,255,194,0.1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.av-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;margin-bottom:4px;color:var(--txt)}
+.av-text{font-size:13px;color:var(--txt2);line-height:1.55}
+.av-stat{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--acc);background:rgba(110,255,194,0.08);padding:2px 8px;border-radius:6px}
+.avantages-visual{background:var(--card2);border:0.5px solid var(--border);border-radius:20px;padding:32px}
+.av-compare{display:flex;flex-direction:column;gap:14px}
+.compare-row{display:flex;align-items:center;gap:12px}
+.cr-label{font-size:11px;color:var(--txt2);width:140px;flex-shrink:0}
+.cr-bar-wrap{flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden}
+.cr-bar{height:100%;border-radius:4px}
+.cr-bar.bad{background:linear-gradient(90deg,#FF6B6B,#FF4444)}
+.cr-bar.good{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.cr-val{font-size:12px;font-weight:600;width:42px;text-align:right;flex-shrink:0}
+.cr-val.bad{color:#FF8E8E}
+.cr-val.good{color:var(--acc)}
+.compare-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--txt2);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+
+/* PROJET */
+.projet{background:var(--bg3)}
+.projet-wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:52px}
+.projet-badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc3);background:rgba(255,209,102,0.1);padding:4px 10px;border-radius:6px;margin-bottom:16px}
+.projet-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;margin-bottom:14px;letter-spacing:-0.5px}
+.projet-desc{font-size:14px;color:var(--txt2);line-height:1.7;margin-bottom:24px}
+.projet-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.ptag{background:rgba(255,255,255,.05);border:0.5px solid var(--border);color:var(--txt2);font-size:12px;padding:4px 10px;border-radius:6px}
+.projet-results{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pr-box{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:14px 16px;text-align:center}
+.pr-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--acc)}
+.pr-lbl{font-size:11px;color:var(--txt2);margin-top:2px}
+
+/* CHATBOT EMBED */
+.chat-embed{position:relative}
+.chat-label{font-size:11px;color:var(--txt2);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.chat-label::before{content:'';width:6px;height:6px;background:var(--acc);border-radius:50%;animation:pulse2 2s infinite}
+.chat-widget{background:#FAF8F3;border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 80px rgba(0,0,0,.5);font-family:'DM Sans',sans-serif}
+.cw-head{background:linear-gradient(135deg,#1B2E4B,#263F65);padding:18px 20px 14px}
+.cwh-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.cwh-icon{width:42px;height:42px;background:#C9A84C;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.cwh-name{font-size:14px;font-weight:500;color:#fff;margin-bottom:1px}
+.cwh-sub{font-size:10px;color:rgba(255,255,255,.5)}
+.cwh-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);border-radius:20px;padding:3px 9px;font-size:10px;color:rgba(255,255,255,.8)}
+.cwh-dot{width:5px;height:5px;background:#4ADE80;border-radius:50%;animation:pulse2 2s infinite}
+.cw-msgs{height:240px;overflow-y:auto;padding:14px;background:#FAF8F3;display:flex;flex-direction:column;gap:10px}
+.cw-msgs::-webkit-scrollbar{width:2px}
+.cw-msgs::-webkit-scrollbar-thumb{background:rgba(27,46,75,.2)}
+.cm-row{display:flex;gap:7px;animation:msgIn .25s ease both}
+.cm-row.user{flex-direction:row-reverse}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.cm-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;align-self:flex-end}
+.cm-av.bot{background:#1B2E4B;color:#C9A84C}
+.cm-av.user{background:#C9A84C;color:#1B2E4B}
+.cm-bub{max-width:82%;padding:9px 12px;font-size:12.5px;line-height:1.55}
+.cm-bub.bot{background:#fff;color:#1a1a2e;border-radius:14px 14px 14px 3px;border:0.5px solid rgba(27,46,75,.1)}
+.cm-bub.user{background:#1B2E4B;color:#fff;border-radius:14px 14px 3px 14px}
+.cm-bub strong{color:#1B2E4B}
+.cm-bub.user strong{color:#E8C36A}
+.cm-typing{display:inline-flex;gap:4px;align-items:center;padding:9px 12px;background:#fff;border-radius:14px 14px 14px 3px;border:0.5px solid rgba(27,46,75,.1)}
+.cm-typing span{width:5px;height:5px;background:#C9A84C;border-radius:50%;animation:bop 1.1s infinite}
+.cm-typing span:nth-child(2){animation-delay:.18s}
+.cm-typing span:nth-child(3){animation-delay:.36s}
+@keyframes bop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+.cw-quick{display:flex;flex-wrap:wrap;gap:5px;padding:9px 12px;background:#fff;border-top:0.5px solid rgba(27,46,75,.08)}
+.cw-qbtn{background:#FAF8F3;border:0.5px solid rgba(27,46,75,.2);color:#1B2E4B;padding:4px 9px;border-radius:16px;font-size:10.5px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.cw-qbtn:hover{background:#1B2E4B;color:#fff}
+.cw-input{display:flex;gap:8px;padding:9px 12px;background:#fff;border-top:0.5px solid rgba(27,46,75,.08)}
+#demo-in{flex:1;padding:8px 12px;border-radius:18px;border:0.5px solid rgba(27,46,75,.2);background:#FAF8F3;font-family:'DM Sans',sans-serif;font-size:12px;color:#1a1a2e;outline:none}
+#demo-in:focus{border-color:#1B2E4B}
+#demo-send{width:34px;height:34px;border-radius:50%;background:#1B2E4B;border:none;color:#C9A84C;font-size:14px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+#demo-send:hover{background:#263F65}
+
+/* SERVICES */
+.services{background:var(--bg2)}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:52px}
+.srv-card{background:var(--card);border:0.5px solid var(--border);border-radius:18px;padding:28px;transition:all .3s;position:relative;overflow:hidden}
+.srv-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 20px 60px rgba(110,255,194,0.06)}
+.srv-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:0;transition:opacity .3s}
+.srv-card:hover::after{opacity:1}
+.srv-num{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;color:rgba(110,255,194,0.08);position:absolute;top:16px;right:20px}
+.srv-icon{font-size:28px;margin-bottom:16px}
+.srv-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:10px;letter-spacing:-0.3px}
+.srv-text{font-size:13.5px;color:var(--txt2);line-height:1.65;margin-bottom:16px}
+.srv-price{font-size:12px;font-weight:600;color:var(--acc);background:rgba(110,255,194,0.08);border:0.5px solid var(--border2);padding:6px 12px;border-radius:6px;display:inline-block;line-height:1.5}
+.srv-features{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.srv-feat{font-size:12.5px;color:var(--txt2);display:flex;align-items:center;gap:7px}
+.srv-feat::before{content:'✓';color:var(--acc);font-weight:700;flex-shrink:0}
+
+/* SECTEURS */
+.secteurs{background:var(--bg3)}
+.secteurs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:44px}
+.sec-card{background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:20px 16px;text-align:center;transition:all .25s}
+.sec-card:hover{border-color:var(--border2);background:rgba(110,255,194,0.04);transform:translateY(-3px)}
+.sec-icon{font-size:28px;margin-bottom:10px}
+.sec-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--txt);margin-bottom:3px}
+.sec-desc{font-size:11px;color:var(--txt2)}
+
+/* PROCESSUS */
+.processus{background:var(--bg)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin-top:52px;position:relative}
+.steps::before{content:'';position:absolute;top:32px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--border),var(--acc),var(--border),transparent)}
+.step{text-align:center;padding:0 20px;position:relative}
+.step-num{width:64px;height:64px;border-radius:50%;background:var(--card);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--acc);position:relative;z-index:1;transition:all .3s}
+.step:hover .step-num{background:rgba(110,255,194,0.1);border-color:var(--acc)}
+.step-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;margin-bottom:8px}
+.step-text{font-size:13px;color:var(--txt2);line-height:1.6}
+
+/* TÉMOIGNAGES */
+.temoignages{background:var(--bg2)}
+
+/* CTA */
+.cta-section{background:var(--bg);padding:100px 6%;text-align:center;position:relative;overflow:hidden}
+.cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(110,255,194,0.06) 0%,transparent 70%);pointer-events:none}
+.cta-section h2{font-family:'Syne',sans-serif;font-size:clamp(32px,5vw,58px);font-weight:800;letter-spacing:-2px;line-height:1.1;margin-bottom:20px;position:relative}
+.cta-section h2 span{color:var(--acc)}
+.cta-section p{font-size:17px;color:var(--txt2);max-width:500px;margin:0 auto 40px;line-height:1.7}
+.cta-btns{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.cta-contact{display:flex;justify-content:center;gap:32px;flex-wrap:wrap;margin-top:32px}
+.cta-link{display:flex;align-items:center;gap:8px;color:var(--txt2);font-size:14px;text-decoration:none;transition:color .2s}
+.cta-link:hover{color:var(--acc)}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:0.5px solid var(--border);padding:40px 6%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.footer-logo{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--txt)}
+.footer-logo span{color:var(--acc)}
+footer p{font-size:12px;color:var(--txt3)}
+
+/* ANIMATIONS */
+.fade-up{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .hero{flex-direction:column;padding:100px 6% 40px}
+  .hero-right{position:relative;right:auto;top:auto;transform:none;width:100%;margin-top:40px}
+  .avantages-wrap,.projet-wrap{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .steps::before{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Simon<span>Optimisation</span></div>
+  <ul class="nav-links">
+    <li><a href="#problemes">Problèmes résolus</a></li>
+    <li><a href="#projet">Démo live</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#processus">Méthode</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Demander un devis</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="accueil">
+  <div class="hero-bg">
+    <div class="hero-glow1"></div>
+    <div class="hero-glow2"></div>
+    <div class="hero-grid"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-tag">🚀 Agence IA & Automatisation — Alsace / Remote</div>
+    <h1>
+      Automatisez<br>
+      <span class="line2">votre entreprise</span><br>
+      <span class="line3">avec l'intelligence artificielle</span>
+    </h1>
+    <p class="hero-sub">Je crée des <strong>chatbots intelligents</strong> et des <strong>automatisations sur mesure</strong> qui permettent à vos équipes de se concentrer sur ce qui compte vraiment — sans une seule ligne de code de votre côté.</p>
+    <div class="hero-btns">
+      <a href="#projet" class="btn-primary">Voir la démo live →</a>
+      <a href="#services" class="btn-secondary">Découvrir les services</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="stat-float">
+      <div class="sf-icon green">⏱</div>
+      <div><div class="sf-val">-73%</div><div class="sf-lbl">de temps passé au téléphone</div></div>
+    </div>
+    <div class="stat-float">
+      <div class="sf-icon blue">🤖</div>
+      <div><div class="sf-val">24h/24</div><div class="sf-lbl">disponibilité de votre assistant IA</div></div>
+    </div>
+    <div class="stat-float">
+      <div class="sf-icon yellow">💰</div>
+      <div><div class="sf-val">48h</div><div class="sf-lbl">délai moyen de livraison</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLÈMES -->
+<section class="problems" id="problemes">
+  <div class="fade-up">
+    <div class="section-tag">Le problème</div>
+    <h2 class="section-title">Vos équipes perdent<br>un temps précieux chaque jour</h2>
+    <p class="section-sub">Ces tâches répétitives coûtent de l'argent, épuisent vos collaborateurs et font fuir vos clients.</p>
+  </div>
+  <div class="problems-grid">
+    <div class="problem-card fade-up">
+      <div class="pc-icon">📞</div>
+      <div class="pc-title">Téléphone saturé</div>
+      <div class="pc-text">Vos équipes répondent 30 à 50 fois par jour aux mêmes questions : horaires, adresse, disponibilités… Un chatbot les remplace instantanément.</div>
+      <span class="pc-loss">~2h perdues / jour</span>
+    </div>
+    <div class="problem-card fade-up">
+      <div class="pc-icon">📅</div>
+      <div class="pc-title">Prises de RDV manuelles</div>
+      <div class="pc-text">Chaque RDV demande un échange email ou téléphonique. L'automatisation gère tout : disponibilités, confirmation, rappels.</div>
+      <span class="pc-loss">~1h30 perdues / jour</span>
+    </div>
+    <div class="problem-card fade-up">
+      <div class="pc-icon">🌙</div>
+      <div class="pc-title">Inaccessible hors horaires</div>
+      <div class="pc-text">60% des demandes clients arrivent hors horaires d'ouverture. Sans chatbot, ce sont des opportunités perdues chaque soir et week-end.</div>
+      <span class="pc-loss">~40% de leads perdus</span>
+    </div>
+    <div class="problem-card fade-up">
+      <div class="pc-icon">🗂</div>
+      <div class="pc-title">Tâches répétitives</div>
+      <div class="pc-text">Relances clients, génération de devis, tri d'emails, reporting… Ces tâches à faible valeur ajoutée peuvent être 100% automatisées.</div>
+      <span class="pc-loss">~3h perdues / jour</span>
+    </div>
+  </div>
+</section>
+
+<!-- AVANTAGES -->
+<section class="avantages" id="avantages">
+  <div class="avantages-wrap">
+    <div class="fade-up">
+      <div class="section-tag">La solution</div>
+      <h2 class="section-title">Ce que l'IA apporte<br>à votre business</h2>
+      <div class="avantages-list" style="margin-top:36px">
+        <div class="av-item">
+          <div class="av-icon">⚡</div>
+          <div>
+            <div class="av-title">Réponses instantanées 24h/24</div>
+            <div class="av-text">Votre chatbot répond à vos clients en moins de 2 secondes, à toute heure, sans jamais se fatiguer ni se tromper.</div>
+            <span class="av-stat">Disponibilité : 24h/24 · 7j/7</span>
+          </div>
+        </div>
+        <div class="av-item">
+          <div class="av-icon">📉</div>
+          <div>
+            <div class="av-title">Moins d'appels entrants</div>
+            <div class="av-text">Nos clients constatent en moyenne une réduction de 73% des appels pour questions basiques dès la première semaine.</div>
+            <span class="av-stat">-73% d'appels répétitifs</span>
+          </div>
+        </div>
+        <div class="av-item">
+          <div class="av-icon">🎯</div>
+          <div>
+            <div class="av-title">Qualification automatique des leads</div>
+            <div class="av-text">Le chatbot identifie les besoins du prospect, le route vers le bon interlocuteur et prend RDV. Vos commerciaux ne reçoivent que des leads chauds.</div>
+            <span class="av-stat">+40% de taux de conversion</span>
+          </div>
+        </div>
+        <div class="av-item">
+          <div class="av-icon">💸</div>
+          <div>
+            <div class="av-title">ROI dès le premier mois</div>
+            <div class="av-text">Une solution à 500 € installation qui remplace l'équivalent de plusieurs heures de travail administratif par semaine.</div>
+            <span class="av-stat">ROI moyen : x4 en 3 mois</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="avantages-visual fade-up">
+      <div class="compare-title">Avant / Après l'IA</div>
+      <div class="av-compare">
+        <div class="compare-row"><span class="cr-label">⏱ Temps réponse</span><div class="cr-bar-wrap"><div class="cr-bar bad" style="width:90%"></div></div><span class="cr-val bad">4h</span></div>
+        <div class="compare-row"><span class="cr-label">⚡ Avec chatbot</span><div class="cr-bar-wrap"><div class="cr-bar good" style="width:3%"></div></div><span class="cr-val good">2s</span></div>
+        <div style="height:1px;background:var(--border);margin:6px 0"></div>
+        <div class="compare-row"><span class="cr-label">📞 Appels / jour</span><div class="cr-bar-wrap"><div class="cr-bar bad" style="width:88%"></div></div><span class="cr-val bad">45</span></div>
+        <div class="compare-row"><span class="cr-label">⚡ Avec chatbot</span><div class="cr-bar-wrap"><div class="cr-bar good" style="width:24%"></div></div><span class="cr-val good">12</span></div>
+        <div style="height:1px;background:var(--border);margin:6px 0"></div>
+        <div class="compare-row"><span class="cr-label">🌙 Dispo soirée</span><div class="cr-bar-wrap"><div class="cr-bar bad" style="width:0%"></div></div><span class="cr-val bad">0%</span></div>
+        <div class="compare-row"><span class="cr-label">⚡ Avec chatbot</span><div class="cr-bar-wrap"><div class="cr-bar good" style="width:100%"></div></div><span class="cr-val good">100%</span></div>
+        <div style="height:1px;background:var(--border);margin:6px 0"></div>
+        <div class="compare-row"><span class="cr-label">😊 Satisfaction</span><div class="cr-bar-wrap"><div class="cr-bar bad" style="width:62%"></div></div><span class="cr-val bad">62%</span></div>
+        <div class="compare-row"><span class="cr-label">⚡ Avec chatbot</span><div class="cr-bar-wrap"><div class="cr-bar good" style="width:94%"></div></div><span class="cr-val good">94%</span></div>
+      </div>
+      <div style="margin-top:20px;padding:14px;background:rgba(110,255,194,0.05);border:0.5px solid var(--border2);border-radius:10px;font-size:12px;color:var(--txt2);line-height:1.6">
+        💡 <strong style="color:var(--acc)">Cas réel :</strong> Un cabinet de gestion de patrimoine a réduit ses appels de 45 à 12 par jour après déploiement — soit <strong style="color:var(--txt)">2h libérées chaque jour</strong>.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJET DÉMO -->
+<section class="projet" id="projet">
+  <div class="fade-up">
+    <div class="section-tag">Projet réalisé</div>
+    <h2 class="section-title">Démo live — Cabinet<br>Lefebvre & Associés</h2>
+  </div>
+  <div class="projet-wrap">
+    <div class="projet-info fade-up">
+      <div class="projet-badge">✦ CHATBOT PATRIMONIAL</div>
+      <h3 class="projet-title">Assistant IA pour cabinet de gestion de patrimoine</h3>
+      <p class="projet-desc">Un chatbot complet capable de répondre aux questions clients 24h/24, présenter les conseillers avec leurs spécialités, afficher les disponibilités en temps réel et confirmer des rendez-vous en 3 clics — sans aucune intervention humaine.</p>
+      <div class="projet-tags">
+        <span class="ptag">🤖 Chatbot IA</span>
+        <span class="ptag">📅 Prise de RDV</span>
+        <span class="ptag">👤 Conseillers</span>
+        <span class="ptag">📰 Actualités</span>
+        <span class="ptag">❓ FAQ intégrée</span>
+      </div>
+      <div class="projet-results">
+        <div class="pr-box"><div class="pr-val">48h</div><div class="pr-lbl">Délai de livraison</div></div>
+        <div class="pr-box"><div class="pr-val">-73%</div><div class="pr-lbl">Appels entrants</div></div>
+        <div class="pr-box"><div class="pr-val">24/7</div><div class="pr-lbl">Disponibilité</div></div>
+        <div class="pr-box"><div class="pr-val">500€</div><div class="pr-lbl">+ 50 €/mois</div></div>
+      </div>
+      <div style="margin-top:20px;padding:14px;background:rgba(255,209,102,0.06);border:0.5px solid rgba(255,209,102,0.2);border-radius:10px;font-size:12.5px;color:var(--txt2);line-height:1.6">
+        💬 <em>Testez le chatbot ci-contre — posez des questions sur les horaires, les conseillers ou prenez un RDV. C'est exactement ce que verront vos clients.</em>
+      </div>
+    </div>
+    <div class="chat-embed fade-up">
+      <div class="chat-label">Chatbot interactif — testez-le maintenant</div>
+      <div class="chat-widget">
+        <div class="cw-head">
+          <div class="cwh-top">
+            <div class="cwh-icon">⚖</div>
+            <div>
+              <div class="cwh-name">Lefebvre & Associés</div>
+              <div class="cwh-sub">Cabinet de gestion de patrimoine</div>
+            </div>
+          </div>
+          <div class="cwh-badge"><span class="cwh-dot"></span> Assistant IA actif</div>
+        </div>
+        <div class="cw-msgs" id="demo-msgs"></div>
+        <div class="cw-quick">
+          <button class="cw-qbtn" onclick="dq('Horaires ?')">🕐 Horaires</button>
+          <button class="cw-qbtn" onclick="dq('Prendre RDV')">📅 RDV</button>
+          <button class="cw-qbtn" onclick="dq('Vos conseillers ?')">👤 Équipe</button>
+          <button class="cw-qbtn" onclick="dq('Vos services ?')">💼 Services</button>
+        </div>
+        <div class="cw-input">
+          <input id="demo-in" type="text" placeholder="Écrivez votre question…" onkeydown="if(event.key==='Enter')ds()">
+          <button id="demo-send" onclick="ds()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="fade-up">
+    <div class="section-tag">Services</div>
+    <h2 class="section-title">Ce que je construis<br>pour vous</h2>
+    <p class="section-sub">Des solutions clé en main, livrées rapidement, sans jargon technique et adaptées à votre secteur.</p>
+  </div>
+  <div class="services-grid">
+    <div class="srv-card fade-up">
+      <div class="srv-num">01</div>
+      <div class="srv-icon">💬</div>
+      <div class="srv-title">Chatbot IA sur mesure</div>
+      <div class="srv-text">Un assistant virtuel intelligent intégré à votre site, formé sur vos données : produits, services, FAQ, équipe, horaires.</div>
+      <span class="srv-price">500 € installation · puis 50 €/mois</span>
+      <div class="srv-features">
+        <div class="srv-feat">Réponses aux questions fréquentes</div>
+        <div class="srv-feat">Prise de rendez-vous automatisée</div>
+        <div class="srv-feat">Présentation de l'équipe</div>
+        <div class="srv-feat">Personnalité et ton adaptés</div>
+        <div class="srv-feat">Maintenance & mises à jour incluses</div>
+        <div class="srv-feat">Livraison en 48h</div>
+      </div>
+    </div>
+    <div class="srv-card fade-up">
+      <div class="srv-num">02</div>
+      <div class="srv-icon">⚙️</div>
+      <div class="srv-title">Automatisation de processus</div>
+      <div class="srv-text">Connectez vos outils entre eux (CRM, email, agenda, facturation) pour éliminer les tâches manuelles répétitives.</div>
+      <span class="srv-price">800 € installation · puis 50 €/mois</span>
+      <div class="srv-features">
+        <div class="srv-feat">Relances clients automatiques</div>
+        <div class="srv-feat">Génération de devis & factures</div>
+        <div class="srv-feat">Synchronisation CRM/agenda</div>
+        <div class="srv-feat">Notifications et alertes</div>
+        <div class="srv-feat">Rapport hebdo automatique</div>
+      </div>
+    </div>
+    <div class="srv-card fade-up">
+      <div class="srv-num">03</div>
+      <div class="srv-icon">🌐</div>
+      <div class="srv-title">Site vitrine + Chatbot</div>
+      <div class="srv-text">Un site professionnel moderne avec chatbot intégré, prêt à convertir vos visiteurs en clients dès le premier jour.</div>
+      <span class="srv-price">1 200 € installation · puis 50 €/mois</span>
+      <div class="srv-features">
+        <div class="srv-feat">Design premium sur mesure</div>
+        <div class="srv-feat">Chatbot intelligent intégré</div>
+        <div class="srv-feat">Optimisé mobile & rapide</div>
+        <div class="srv-feat">Formulaire de contact auto</div>
+        <div class="srv-feat">Livraison en 5 jours</div>
+      </div>
+    </div>
+    <div class="srv-card fade-up">
+      <div class="srv-num">04</div>
+      <div class="srv-icon">📊</div>
+      <div class="srv-title">Audit & conseil IA</div>
+      <div class="srv-text">Analyse de vos processus actuels, identification des tâches automatisables et plan d'action priorisé pour maximiser votre ROI.</div>
+      <span class="srv-price">À partir de 250 €</span>
+      <div class="srv-features">
+        <div class="srv-feat">Audit des processus en 1h</div>
+        <div class="srv-feat">Rapport personnalisé</div>
+        <div class="srv-feat">Priorisation des gains rapides</div>
+        <div class="srv-feat">Devis détaillé inclus</div>
+        <div class="srv-feat">Sans engagement</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTEURS -->
+<section class="secteurs">
+  <div class="fade-up" style="text-align:center;max-width:600px;margin:0 auto">
+    <div class="section-tag">Secteurs</div>
+    <h2 class="section-title">Je travaille avec<br>tous les secteurs</h2>
+  </div>
+  <div class="secteurs-grid">
+    <div class="sec-card fade-up"><div class="sec-icon">⚖</div><div class="sec-name">Gestion de patrimoine</div><div class="sec-desc">RDV, conseillers, FAQ</div></div>
+    <div class="sec-card fade-up"><div class="sec-icon">🏠</div><div class="sec-name">Immobilier</div><div class="sec-desc">Visites, mandats, leads</div></div>
+    <div class="sec-card fade-up"><div class="sec-icon">👗</div><div class="sec-name">Mode & Retail</div><div class="sec-desc">Conseils style, stock</div></div>
+    <div class="sec-card fade-up"><div class="sec-icon">🌿</div><div class="sec-name">Commerce bio</div><div class="sec-desc">Produits, ateliers, horaires</div></div>
+    <div class="sec-card fade-up"><div class="sec-icon">🏥</div><div class="sec-name">Santé & Bien-être</div><div class="sec-desc">RDV, praticiens, soins</div></div>
+    <div class="sec-card fade-up"><div class="sec-icon">🔧</div><div class="sec-name">Artisans & BTP</div><div class="sec-desc">Devis, disponibilités</div></div>
+    <div class="sec-card fade-up"><div class="sec-icon">🍽</div><div class="sec-name">Restauration</div><div class="sec-desc">Réservations, menus</div></div>
+    <div class="sec-card fade-up"><div class="sec-icon">⚙️</div><div class="sec-name">Industrie & PME</div><div class="sec-desc">Process, reporting</div></div>
+  </div>
+</section>
+
+<!-- PROCESSUS -->
+<section class="processus" id="processus">
+  <div class="fade-up" style="text-align:center;max-width:600px;margin:0 auto">
+    <div class="section-tag">Méthode</div>
+    <h2 class="section-title">Livré en 48h,<br>sans prise de tête</h2>
+    <p class="section-sub" style="margin:0 auto">Un processus simple, transparent et efficace du premier contact à la mise en ligne.</p>
+  </div>
+  <div class="steps">
+    <div class="step fade-up">
+      <div class="step-num">01</div>
+      <div class="step-title">Appel découverte</div>
+      <div class="step-text">30 min pour comprendre votre activité, vos besoins et vos objectifs. Gratuit, sans engagement.</div>
+    </div>
+    <div class="step fade-up">
+      <div class="step-num">02</div>
+      <div class="step-title">Devis & validation</div>
+      <div class="step-text">Un devis clair sous 24h avec le périmètre exact, le prix fixe et les délais. Vous validez, on commence.</div>
+    </div>
+    <div class="step fade-up">
+      <div class="step-num">03</div>
+      <div class="step-title">Conception & test</div>
+      <div class="step-text">Je développe votre solution, vous la testez, on ajuste ensemble. Vos retours sont intégrés immédiatement.</div>
+    </div>
+    <div class="step fade-up">
+      <div class="step-num">04</div>
+      <div class="step-title">Livraison & suivi</div>
+      <div class="step-text">Mise en ligne en 48h, fichier exportable, guide d'utilisation. Suivi gratuit pendant 30 jours.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TÉMOIGNAGES -->
+<section class="temoignages">
+  <div class="fade-up" style="text-align:center;max-width:560px;margin:0 auto">
+    <div class="section-tag">Témoignages</div>
+    <h2 class="section-title">Ils font confiance<br>à Simon Optimisation</h2>
+    <p class="section-sub" style="margin:0 auto;margin-top:16px">Les premiers avis clients seront publiés ici dès la fin des premiers projets. Vous voulez être le premier ? <a href="#contact" style="color:var(--acc);text-decoration:none;font-weight:500">Contactez-nous →</a></p>
+  </div>
+  <div style="margin-top:48px;display:flex;justify-content:center">
+    <div class="fade-up" style="background:var(--card);border:0.5px solid var(--border);border-radius:20px;padding:40px 48px;text-align:center;max-width:540px;width:100%">
+      <div style="font-size:48px;margin-bottom:16px">🌟</div>
+      <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:10px;color:var(--txt)">Votre avis sera ici</div>
+      <div style="font-size:14px;color:var(--txt2);line-height:1.7;margin-bottom:24px">Nous démarrons nos premiers projets et publierons les retours clients dès qu'ils seront disponibles. Authenticité et transparence sont nos valeurs.</div>
+      <a href="#contact" class="btn-primary">Devenir client pilote →</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="cta-glow"></div>
+  <h2 class="fade-up">Prêt à automatiser<br><span>votre entreprise ?</span></h2>
+  <p class="fade-up">Un appel de 30 minutes suffit à identifier ce qu'on peut automatiser chez vous. Gratuit, sans engagement, résultats concrets.</p>
+  <div class="cta-btns fade-up">
+    <a href="tel:+33674861837" class="btn-primary">📞 Appel découverte gratuit</a>
+    <a href="mailto:contact@simon-optimisation.fr" class="btn-secondary">📧 Envoyer un message</a>
+  </div>
+  <div class="cta-contact fade-up">
+    <a href="tel:+33674861837" class="cta-link">📱 06 74 86 18 37</a>
+    <a href="mailto:contact@simon-optimisation.fr" class="cta-link">✉️ contact@simon-optimisation.fr</a>
+    <span class="cta-link">📍 Erstein, Alsace (remote possible)</span>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Simon<span>Optimisation</span></div>
+  <p>© 2026 — Automatisation & Chatbots IA pour entreprises</p>
+  <p style="font-size:11px;color:var(--txt3)">📞 06 74 86 18 37 · 📍 Erstein, Alsace · Remote possible</p>
+</footer>
+
+<script>
+// ── CHATBOT DÉMO ──
+const DC = {
+  conseillers: [
+    {nom:"Sophie Mercier", role:"Directrice & Conseillère Sénior", spec:"Transmission, immobilier, SCPI",
+     mots:["immobilier","scpi","transmission","succession","héritage","donation"],
+     dispo:{"Lundi 7 avril":["10h00","14h00","16h30"],"Mardi 8 avril":["9h30","15h00"]}},
+    {nom:"Thomas Lefebvre", role:"Associé & Conseiller Patrimonial", spec:"Assurance-vie, retraite, fiscalité",
+     mots:["retraite","assurance","fiscal","impôt","épargne","per","placement"],
+     dispo:{"Lundi 7 avril":["9h00","15h30"],"Mercredi 9 avril":["10h00","16h00"]}},
+    {nom:"Clara Dubois", role:"Conseillère Patrimoniale", spec:"Premier investissement, PEA, bourse",
+     mots:["pea","bourse","premier","débutant","investir","action","livret"],
+     dispo:{"Mardi 8 avril":["9h00","15h00"],"Vendredi 11 avril":["10h00","14h30"]}}
+  ]
+};
+let dStep='accueil', dBesoin='', dCons=null, dBusy=false;
+
+function dAddMsg(content, role) {
+  const box = document.getElementById('demo-msgs');
+  const row = document.createElement('div');
+  row.className = 'cm-row ' + role;
+  const av = document.createElement('div');
+  av.className = 'cm-av ' + role;
+  av.textContent = role === 'bot' ? 'LA' : 'V';
+  const bub = document.createElement('div');
+  bub.className = 'cm-bub ' + role;
+  if (typeof content === 'string') {
+    bub.innerHTML = content.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  } else {
+    if (content.text) bub.innerHTML = content.text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+    if (content.nodes) content.nodes.forEach(n => bub.appendChild(n));
+  }
+  row.appendChild(av);
+  row.appendChild(bub);
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
+}
+
+function dTyping(show) {
+  const box = document.getElementById('demo-msgs');
+  const ex = document.getElementById('dtyp');
+  if (show && !ex) {
+    const row = document.createElement('div');
+    row.className = 'cm-row bot'; row.id = 'dtyp';
+    const av = document.createElement('div');
+    av.className = 'cm-av bot'; av.textContent = 'LA';
+    const bub = document.createElement('div');
+    bub.className = 'cm-bub bot'; bub.style.padding = '0';
+    bub.innerHTML = '<div class="cm-typing"><span></span><span></span><span></span></div>';
+    row.appendChild(av); row.appendChild(bub);
+    box.appendChild(row);
+    box.scrollTop = box.scrollHeight;
+  } else if (!show && ex) {
+    ex.remove();
+  }
+}
+
+function dBuildCard(c) {
+  const d = document.createElement('div');
+  d.style.cssText = 'background:rgba(27,46,75,0.05);border:0.5px solid rgba(27,46,75,0.15);border-radius:10px;padding:10px 12px;margin-top:8px';
+  d.innerHTML = '<div style="font-size:12.5px;font-weight:600;color:#1B2E4B;margin-bottom:2px">👤 '+c.nom+'</div>'
+    + '<div style="font-size:11px;color:#C9A84C;margin-bottom:3px">'+c.role+'</div>'
+    + '<div style="font-size:11px;color:#5a6270;margin-bottom:8px">'+c.spec+'</div>'
+    + '<div style="font-size:10.5px;color:#5a6270;margin-bottom:5px">Créneaux disponibles :</div>'
+    + '<div id="dsl-'+c.nom.replace(/\s/g,'')+'" style="display:flex;flex-wrap:wrap;gap:4px"></div>';
+  const sl = d.querySelector('#dsl-'+c.nom.replace(/\s/g,''));
+  let n = 0;
+  for (const [j, hs] of Object.entries(c.dispo)) {
+    hs.forEach(h => {
+      if (n >= 5) return;
+      const b = document.createElement('button');
+      b.style.cssText = 'background:rgba(27,46,75,0.07);color:#1B2E4B;font-size:10.5px;padding:3px 9px;border-radius:10px;cursor:pointer;border:0.5px solid rgba(27,46,75,0.2);font-family:DM Sans,sans-serif';
+      b.textContent = j.split(' ').slice(0,2).join(' ') + ' ' + h;
+      b.addEventListener('click', () => {
+        b.style.background = '#1B2E4B'; b.style.color = '#fff';
+        dAddMsg('Je réserve le ' + j + ' à ' + h + '.', 'user');
+        setTimeout(() => {
+          const conf = document.createElement('div');
+          conf.style.cssText = 'background:#F0F7F0;border:0.5px solid #B8D4B8;border-radius:10px;padding:10px 12px;margin-top:7px;font-size:12px;color:#2D5A2D';
+          conf.innerHTML = '<strong>✅ RDV confirmé !</strong><br>👤 '+c.nom+'<br>📅 '+j+' à '+h+'<br>💼 '+(dBesoin||'Consultation patrimoniale')+'<br><span style="font-size:10.5px;margin-top:4px;display:block">📞 01 44 17 32 80 · contact@lefebvre-associes.fr</span>';
+          dAddMsg({text:'', nodes:[conf]}, 'bot');
+          dStep = 'accueil'; dBesoin = ''; dCons = null;
+        }, 600);
+      });
+      sl.appendChild(b); n++;
+    });
+  }
+  return d;
+}
+
+function dRespond(txt) {
+  const low = txt.toLowerCase();
+
+  if (dStep === 'rdv_besoin') {
+    dBesoin = txt;
+    let best = DC.conseillers[0], bestScore = 0;
+    DC.conseillers.forEach(c => {
+      let s = 0;
+      c.mots.forEach(m => { if (low.includes(m)) s++; });
+      if (s > bestScore) { bestScore = s; best = c; }
+    });
+    dCons = best;
+    dStep = 'rdv_slot';
+    return {text: 'Pour **' + dBesoin + '**, je recommande **' + dCons.nom + '**.\n' + dCons.spec + '\n\nChoisissez un créneau :', nodes: [dBuildCard(dCons)]};
+  }
+
+  if (dStep === 'rdv_slot') {
+    return {text: 'Cliquez sur un créneau dans le calendrier ci-dessus.', nodes: [dBuildCard(dCons)]};
+  }
+
+  if (/horaire|ouvert|ferm|heure|quand/.test(low)) {
+    return '**Horaires du cabinet :**\n\n📅 Lundi – Vendredi : 9h00 – 18h00\n📅 Samedi : 9h00 – 12h00\n🚫 Dimanche : Fermé\n\n📍 47 av. Victor Hugo, Paris 16e\n📞 01 44 17 32 80';
+  }
+
+  if (/rdv|rendez.vous|réserv|prendre|planifier/.test(low)) {
+    dStep = 'rdv_besoin';
+    return 'Avec plaisir ! Pour quel **besoin principal** souhaitez-vous un RDV ?\n\n• Retraite ou épargne\n• Immobilier / SCPI\n• Fiscalité / IFI\n• Assurance-vie\n• Premier investissement\n• Transmission / succession';
+  }
+
+  if (/conseiller|équipe|qui/.test(low)) {
+    return DC.conseillers.map(c => '👤 **' + c.nom + '** — ' + c.spec).join('\n');
+  }
+
+  if (/service|offre|proposez|prestation/.test(low)) {
+    return '**Nos services :**\n• Bilan patrimonial (gratuit)\n• Gestion de portefeuille\n• Assurance-vie\n• Immobilier / SCPI\n• Optimisation fiscale\n• Retraite (PER, PERP)\n• Transmission & succession\n\n✅ Tout commence par un **bilan gratuit** !';
+  }
+
+  if (/avis|témoignage|note/.test(low)) {
+    return '🌟 Nos premiers avis clients arrivent bientôt !\nEn attendant, n\'hésitez pas à nous appeler :\n📞 **01 44 17 32 80**';
+  }
+
+  if (/bonjour|salut|hello/.test(low)) {
+    return 'Bonjour ! 👋 Bienvenue chez **Lefebvre & Associés**.\nJe peux vous renseigner sur nos horaires, conseillers, services ou vous aider à prendre RDV.\nComment puis-je vous aider ?';
+  }
+
+  if (/merci|parfait|super|ok/.test(low)) {
+    return 'Avec plaisir ! 😊 N\'hésitez pas si vous avez d\'autres questions.';
+  }
+
+  return 'Je peux vous renseigner sur :\n• **Horaires** & contact\n• **Prise de RDV**\n• **Conseillers** & spécialités\n• **Services** proposés\n\nQue souhaitez-vous savoir ?';
+}
+
+function ds() {
+  const input = document.getElementById('demo-in');
+  const txt = input.value.trim();
+  if (!txt || dBusy) return;
+  input.value = ''; dBusy = true;
+  dAddMsg(txt, 'user');
+  dTyping(true);
+  setTimeout(() => {
+    dTyping(false);
+    dAddMsg(dRespond(txt), 'bot');
+    dBusy = false;
+  }, 500 + Math.random() * 300);
+}
+
+function dq(t) {
+  document.getElementById('demo-in').value = t;
+  ds();
+}
+
+// ── SCROLL ANIMATIONS ──
+window.addEventListener('DOMContentLoaded', () => {
+  // Message de bienvenue chatbot
+  setTimeout(() => {
+    dAddMsg('Bonjour ! 👋 Bienvenue chez **Lefebvre & Associés**.\nJe suis votre assistant virtuel — posez-moi vos questions sur nos horaires, conseillers, ou prenez rendez-vous directement ici !', 'bot');
+  }, 600);
+
+  // Animations au scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, {threshold: 0.1});
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+});
+</script>
+</body>
+</html>
